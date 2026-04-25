@@ -1,0 +1,583 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.app{display:flex;flex-direction:column;min-height:600px;background:var(--color-background-tertiary)}
+.nav-tabs{display:flex;gap:4px;padding:12px 16px 0;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);overflow-x:auto;flex-wrap:nowrap}
+.tab{padding:8px 14px;font-size:12px;border-radius:6px 6px 0 0;cursor:pointer;white-space:nowrap;border:0.5px solid transparent;color:var(--color-text-secondary);background:transparent;transition:all .15s}
+.tab.active{background:var(--color-background-tertiary);border-color:var(--color-border-tertiary);border-bottom:0.5px solid var(--color-background-tertiary);color:var(--color-text-primary);font-weight:500}
+.tab:hover:not(.active){background:var(--color-background-secondary)}
+.screen{display:none;padding:20px;flex:1}
+.screen.active{display:block}
+
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:24px}
+.card-sm{padding:16px}
+.label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;display:block}
+.input-mock{width:100%;padding:9px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary)}
+.input-mock.filled{background:var(--color-background-primary);border-color:var(--color-border-primary)}
+.btn{padding:9px 18px;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary)}
+.btn-primary{background:#185FA5;color:#fff;border-color:#185FA5}
+.btn-success{background:#3B6D11;color:#fff;border-color:#3B6D11}
+.btn-danger{background:#A32D2D;color:#fff;border-color:#A32D2D}
+.btn-sm{padding:5px 12px;font-size:12px}
+.form-row{margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-wait{background:#FAEEDA;color:#633806}
+.badge-ok{background:#EAF3DE;color:#27500A}
+.badge-reject{background:#FCEBEB;color:#791F1F}
+.badge-blue{background:#E6F1FB;color:#0C447C}
+.section-title{font-size:15px;font-weight:500;margin-bottom:16px;color:var(--color-text-primary)}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:16px 0}
+.logo-area{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.logo-icon{width:36px;height:36px;border-radius:8px;background:#185FA5;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700}
+.sidebar{width:180px;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);padding:16px;flex-shrink:0}
+.sidebar-item{padding:8px 12px;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;color:var(--color-text-secondary);margin-bottom:2px}
+.sidebar-item.active{background:#E6F1FB;color:#0C447C;font-weight:500}
+.sidebar-item:hover:not(.active){background:var(--color-background-secondary)}
+.admin-layout{display:flex;gap:0}
+.admin-content{flex:1;padding:20px;overflow:auto}
+.topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.avatar{width:32px;height:32px;border-radius:50%;background:#E6F1FB;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:#0C447C}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:9px 12px;text-align:left;font-weight:500;font-size:12px;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);white-space:nowrap}
+td{padding:9px 12px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary)}
+tr:last-child td{border-bottom:none}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px;text-align:center}
+.metric-num{font-size:24px;font-weight:500;color:var(--color-text-primary)}
+.metric-lbl{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.upload-area{border:1.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md);padding:28px;text-align:center;color:var(--color-text-secondary);font-size:13px;cursor:pointer;background:var(--color-background-secondary)}
+.upload-area:hover{border-color:#378ADD;color:#185FA5;background:#E6F1FB}
+.step-bar{display:flex;align-items:center;gap:0;margin-bottom:24px}
+.step{display:flex;align-items:center;gap:6px;font-size:12px}
+.step-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500}
+.step-done .step-num{background:#185FA5;color:#fff}
+.step-active .step-num{background:#185FA5;color:#fff}
+.step-todo .step-num{background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-secondary)}
+.step-done .step-lbl{color:#185FA5}
+.step-active .step-lbl{color:#185FA5;font-weight:500}
+.step-todo .step-lbl{color:var(--color-text-secondary)}
+.step-line{flex:1;height:1px;background:var(--color-border-secondary);margin:0 8px}
+.step-line-done{background:#185FA5}
+.notif{background:var(--color-background-secondary);border-left:3px solid #378ADD;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;padding:12px 14px;font-size:13px;margin-bottom:10px}
+.notif-ok{border-color:#639922}
+.notif-warn{border-color:#EF9F27}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary)}
+</style>
+
+<h2 class="sr-only">Mockup sistem pendaftaran lomba — mencakup semua modul peserta, admin, dan sistem</h2>
+
+<div class="app">
+<div class="nav-tabs">
+  <div class="tab active" onclick="showScreen('login')">1. Login</div>
+  <div class="tab" onclick="showScreen('register')">2. Registrasi</div>
+  <div class="tab" onclick="showScreen('form')">3. Form Pendaftaran</div>
+  <div class="tab" onclick="showScreen('upload')">4. Upload Dokumen</div>
+  <div class="tab" onclick="showScreen('status')">5. Status Peserta</div>
+  <div class="tab" onclick="showScreen('admin-login')">6. Login Admin</div>
+  <div class="tab" onclick="showScreen('admin-data')">7. Kelola Peserta</div>
+  <div class="tab" onclick="showScreen('admin-verif')">8. Verifikasi</div>
+  <div class="tab" onclick="showScreen('admin-bidang')">9. Bidang Lomba</div>
+  <div class="tab" onclick="showScreen('admin-laporan')">10. Laporan</div>
+</div>
+
+<!-- 1. Login Peserta -->
+<div class="screen active" id="screen-login">
+  <div style="max-width:400px;margin:24px auto">
+    <div class="logo-area" style="justify-content:center;flex-direction:column;text-align:center;margin-bottom:24px">
+      <div class="logo-icon" style="margin:0 auto 8px">O</div>
+      <div style="font-size:18px;font-weight:500">Olimpiade Sains 2025</div>
+      <div style="font-size:13px;color:var(--color-text-secondary)">Sistem Pendaftaran Peserta</div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="text-align:center;margin-bottom:20px">Masuk ke Akun</div>
+      <div class="form-row">
+        <span class="label">Alamat Email</span>
+        <div class="input-mock filled">budi.santoso@gmail.com</div>
+      </div>
+      <div class="form-row">
+        <span class="label">Kata Sandi</span>
+        <div class="input-mock filled" style="letter-spacing:4px">••••••••</div>
+      </div>
+      <div style="text-align:right;margin-bottom:16px"><span style="font-size:12px;color:#185FA5;cursor:pointer">Lupa kata sandi?</span></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center">Masuk</button>
+      <hr class="divider">
+      <div style="text-align:center;font-size:13px;color:var(--color-text-secondary)">Belum punya akun? <span style="color:#185FA5;cursor:pointer">Daftar sekarang</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Registrasi -->
+<div class="screen" id="screen-register">
+  <div style="max-width:440px;margin:16px auto">
+    <div class="card">
+      <div class="logo-area" style="margin-bottom:16px">
+        <div class="logo-icon" style="width:28px;height:28px;font-size:13px">O</div>
+        <span style="font-size:14px;font-weight:500">Olimpiade Sains 2025</span>
+      </div>
+      <div class="section-title">Buat Akun Baru</div>
+      <div class="form-row">
+        <span class="label">Nama Lengkap</span>
+        <div class="input-mock filled">Budi Santoso</div>
+      </div>
+      <div class="form-row">
+        <span class="label">Alamat Email</span>
+        <div class="input-mock filled">budi.santoso@gmail.com</div>
+      </div>
+      <div class="grid2">
+        <div class="form-row">
+          <span class="label">Kata Sandi</span>
+          <div class="input-mock filled" style="letter-spacing:4px">••••••••</div>
+        </div>
+        <div class="form-row">
+          <span class="label">Konfirmasi Sandi</span>
+          <div class="input-mock filled" style="letter-spacing:4px">••••••••</div>
+        </div>
+      </div>
+      <div style="background:#EAF3DE;border-radius:var(--border-radius-md);padding:10px 12px;font-size:12px;color:#3B6D11;margin-bottom:16px">
+        ✓ Kata sandi minimal 8 karakter, mengandung huruf dan angka
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center">Buat Akun</button>
+      <div style="text-align:center;font-size:13px;color:var(--color-text-secondary);margin-top:14px">Sudah punya akun? <span style="color:#185FA5;cursor:pointer">Masuk</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Form Pendaftaran -->
+<div class="screen" id="screen-form">
+  <div style="max-width:580px;margin:0 auto">
+    <div class="step-bar">
+      <div class="step step-done"><div class="step-num">✓</div><span class="step-lbl">Akun</span></div>
+      <div class="step-line step-line-done"></div>
+      <div class="step step-active"><div class="step-num">2</div><span class="step-lbl">Data Diri</span></div>
+      <div class="step-line"></div>
+      <div class="step step-todo"><div class="step-num">3</div><span class="step-lbl">Dokumen</span></div>
+      <div class="step-line"></div>
+      <div class="step step-todo"><div class="step-num">4</div><span class="step-lbl">Selesai</span></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Formulir Pendaftaran</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:18px">Lengkapi data berikut dengan benar dan sesuai dokumen resmi</div>
+
+      <div style="font-size:12px;font-weight:500;color:#185FA5;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Data Peserta</div>
+      <div class="form-row">
+        <span class="label">Nama Lengkap Peserta</span>
+        <div class="input-mock filled">Budi Santoso</div>
+      </div>
+      <div class="grid2">
+        <div class="form-row">
+          <span class="label">No. HP Pribadi</span>
+          <div class="input-mock filled">081234567890</div>
+        </div>
+        <div class="form-row">
+          <span class="label">No. HP Guru Pembimbing</span>
+          <div class="input-mock filled">082198765432</div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div style="font-size:12px;font-weight:500;color:#185FA5;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Data Sekolah</div>
+      <div class="form-row">
+        <span class="label">Nama Sekolah</span>
+        <div class="input-mock filled">SMA Negeri 1 Ambon</div>
+      </div>
+      <div class="form-row">
+        <span class="label">Nama Lengkap Guru Pembimbing</span>
+        <div class="input-mock filled">Drs. Ahmad Fauzi, M.Pd</div>
+      </div>
+      <div class="grid2">
+        <div class="form-row">
+          <span class="label">Jenjang Sekolah</span>
+          <div class="input-mock filled" style="color:#185FA5">SMA / Sederajat ▾</div>
+        </div>
+        <div class="form-row">
+          <span class="label">Bidang Lomba</span>
+          <div class="input-mock filled" style="color:#185FA5">Matematika ▾</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px">
+        <button class="btn">Kembali</button>
+        <button class="btn btn-primary">Lanjut ke Dokumen →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. Upload Dokumen -->
+<div class="screen" id="screen-upload">
+  <div style="max-width:560px;margin:0 auto">
+    <div class="step-bar">
+      <div class="step step-done"><div class="step-num">✓</div><span class="step-lbl">Akun</span></div>
+      <div class="step-line step-line-done"></div>
+      <div class="step step-done"><div class="step-num">✓</div><span class="step-lbl">Data Diri</span></div>
+      <div class="step-line step-line-done"></div>
+      <div class="step step-active"><div class="step-num">3</div><span class="step-lbl">Dokumen</span></div>
+      <div class="step-line"></div>
+      <div class="step step-todo"><div class="step-num">4</div><span class="step-lbl">Selesai</span></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Upload Dokumen Persyaratan</div>
+      <div style="margin-bottom:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span class="label" style="margin:0">Kartu Pelajar <span style="color:#A32D2D">*</span></span>
+          <span class="badge badge-ok">✓ Terupload</span>
+        </div>
+        <div style="background:#EAF3DE;border:0.5px solid #C0DD97;border-radius:var(--border-radius-md);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;font-size:13px">
+          <span style="color:#3B6D11">📄 kartu_pelajar_budi.pdf <span style="color:var(--color-text-secondary)">(245 KB)</span></span>
+          <span style="color:#A32D2D;font-size:12px;cursor:pointer">Hapus</span>
+        </div>
+      </div>
+      <div style="margin-bottom:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span class="label" style="margin:0">Surat Rekomendasi Sekolah <span style="color:#A32D2D">*</span></span>
+          <span class="badge badge-ok">✓ Terupload</span>
+        </div>
+        <div style="background:#EAF3DE;border:0.5px solid #C0DD97;border-radius:var(--border-radius-md);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;font-size:13px">
+          <span style="color:#3B6D11">📄 surat_rekomendasi.pdf <span style="color:var(--color-text-secondary)">(512 KB)</span></span>
+          <span style="color:#A32D2D;font-size:12px;cursor:pointer">Hapus</span>
+        </div>
+      </div>
+      <div style="margin-bottom:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span class="label" style="margin:0">Bukti Pembayaran <span style="color:#A32D2D">*</span></span>
+          <span class="badge badge-wait">Belum diupload</span>
+        </div>
+        <div class="upload-area">
+          <div style="font-size:20px;margin-bottom:6px">⬆</div>
+          <div style="font-weight:500;margin-bottom:4px;font-size:13px">Klik untuk upload atau drag & drop</div>
+          <div style="font-size:12px">PDF, JPG, PNG — Maks. 2 MB</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px">
+        <button class="btn">Kembali</button>
+        <button class="btn btn-primary">Kirim Pendaftaran</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. Status Pendaftaran -->
+<div class="screen" id="screen-status">
+  <div style="max-width:560px;margin:0 auto">
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>
+          <div style="font-size:15px;font-weight:500">Budi Santoso</div>
+          <div style="font-size:13px;color:var(--color-text-secondary)">SMA Negeri 1 Ambon · Matematika</div>
+        </div>
+        <span class="badge badge-wait" style="font-size:12px;padding:5px 14px">⏳ Menunggu Verifikasi</span>
+      </div>
+      <hr class="divider">
+      <div class="grid3">
+        <div class="metric"><div class="metric-num">ID-2025</div><div class="metric-lbl">No. Pendaftaran</div></div>
+        <div class="metric"><div class="metric-num">SMA</div><div class="metric-lbl">Jenjang</div></div>
+        <div class="metric"><div class="metric-num">3/3</div><div class="metric-lbl">Dokumen</div></div>
+      </div>
+    </div>
+    <div class="card card-sm" style="margin-bottom:14px">
+      <div class="section-title" style="font-size:14px">Alur Verifikasi</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:28px;height:28px;border-radius:50%;background:#EAF3DE;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">✓</div>
+          <div><div style="font-size:13px;font-weight:500;color:#3B6D11">Pendaftaran Dikirim</div><div style="font-size:11px;color:var(--color-text-secondary)">12 Jan 2025, 09.30</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:28px;height:28px;border-radius:50%;background:#EAF3DE;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">✓</div>
+          <div><div style="font-size:13px;font-weight:500;color:#3B6D11">Dokumen Diterima</div><div style="font-size:11px;color:var(--color-text-secondary)">12 Jan 2025, 14.15</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:28px;height:28px;border-radius:50%;background:#FAEEDA;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">⏳</div>
+          <div><div style="font-size:13px;font-weight:500;color:#633806">Verifikasi Admin</div><div style="font-size:11px;color:var(--color-text-secondary)">Sedang diproses...</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;opacity:.45">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;border:0.5px solid var(--color-border-tertiary)">4</div>
+          <div><div style="font-size:13px;font-weight:500">Pengumuman Final</div><div style="font-size:11px;color:var(--color-text-secondary)">Menunggu</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card card-sm">
+      <div class="section-title" style="font-size:14px">Notifikasi Email</div>
+      <div class="notif notif-ok" style="font-size:12px">📧 Konfirmasi pendaftaran dikirim ke budi.santoso@gmail.com</div>
+      <div class="notif" style="font-size:12px">📧 Notifikasi status akan dikirim setelah verifikasi selesai</div>
+    </div>
+  </div>
+</div>
+
+<!-- 6. Login Admin -->
+<div class="screen" id="screen-admin-login">
+  <div style="max-width:380px;margin:24px auto">
+    <div class="card">
+      <div style="text-align:center;margin-bottom:20px">
+        <div class="logo-icon" style="margin:0 auto 10px;background:#3C3489">A</div>
+        <div style="font-size:16px;font-weight:500">Panel Admin</div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">Akses terbatas — hanya untuk admin</div>
+      </div>
+      <div class="form-row">
+        <span class="label">Username Admin</span>
+        <div class="input-mock filled">admin@olimpiade.id</div>
+      </div>
+      <div class="form-row">
+        <span class="label">Kata Sandi</span>
+        <div class="input-mock filled" style="letter-spacing:4px">••••••••••</div>
+      </div>
+      <div style="background:#FAEEDA;border-radius:var(--border-radius-md);padding:9px 12px;font-size:12px;color:#633806;margin-bottom:16px">
+        ⚠ Sesi admin berakhir otomatis setelah 30 menit tidak aktif
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;background:#3C3489;border-color:#3C3489">Masuk sebagai Admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- 7. Kelola Data Peserta -->
+<div class="screen" id="screen-admin-data">
+  <div class="admin-layout" style="margin:-20px;min-height:600px">
+    <div class="sidebar">
+      <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Menu Admin</div>
+      <div class="sidebar-item">Dashboard</div>
+      <div class="sidebar-item active">Data Peserta</div>
+      <div class="sidebar-item">Verifikasi</div>
+      <div class="sidebar-item">Bidang Lomba</div>
+      <div class="sidebar-item">Laporan</div>
+      <div class="sidebar-item">Pengaturan</div>
+    </div>
+    <div class="admin-content">
+      <div class="topbar" style="margin:-20px -20px 20px">
+        <div style="font-size:15px;font-weight:500">Kelola Data Peserta</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar">SA</div>
+          <span style="font-size:13px">Super Admin</span>
+        </div>
+      </div>
+      <div class="grid3" style="margin-bottom:16px">
+        <div class="metric"><div class="metric-num">247</div><div class="metric-lbl">Total Peserta</div></div>
+        <div class="metric"><div class="metric-num" style="color:#EF9F27">58</div><div class="metric-lbl">Menunggu Verif.</div></div>
+        <div class="metric"><div class="metric-num" style="color:#639922">189</div><div class="metric-lbl">Diterima</div></div>
+      </div>
+      <div class="card card-sm">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <div class="input-mock" style="width:180px;padding:7px 12px;font-size:12px">🔍  Cari peserta...</div>
+            <div class="input-mock" style="width:130px;padding:7px 12px;font-size:12px;color:#185FA5">Semua Jenjang ▾</div>
+            <div class="input-mock" style="width:130px;padding:7px 12px;font-size:12px;color:#185FA5">Semua Bidang ▾</div>
+          </div>
+          <button class="btn btn-primary btn-sm">+ Tambah Peserta</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Nama</th><th>Sekolah</th><th>Jenjang</th><th>Bidang</th><th>Status</th><th>Aksi</th></tr>
+            <tr><td>Budi Santoso</td><td>SMAN 1 Ambon</td><td><span class="tag">SMA</span></td><td>Matematika</td><td><span class="badge badge-wait">Menunggu</span></td><td><span style="color:#185FA5;cursor:pointer;font-size:12px">Edit</span> · <span style="color:#A32D2D;cursor:pointer;font-size:12px">Hapus</span></td></tr>
+            <tr><td>Siti Rahayu</td><td>SMPN 3 Maluku</td><td><span class="tag">SMP</span></td><td>IPA</td><td><span class="badge badge-ok">Diterima</span></td><td><span style="color:#185FA5;cursor:pointer;font-size:12px">Edit</span> · <span style="color:#A32D2D;cursor:pointer;font-size:12px">Hapus</span></td></tr>
+            <tr><td>Ahmad Rizki</td><td>SMAN 2 Ambon</td><td><span class="tag">SMA</span></td><td>Fisika</td><td><span class="badge badge-ok">Diterima</span></td><td><span style="color:#185FA5;cursor:pointer;font-size:12px">Edit</span> · <span style="color:#A32D2D;cursor:pointer;font-size:12px">Hapus</span></td></tr>
+            <tr><td>Dewi Lestari</td><td>SMAN 5 Ambon</td><td><span class="tag">SMA</span></td><td>Kimia</td><td><span class="badge badge-reject">Ditolak</span></td><td><span style="color:#185FA5;cursor:pointer;font-size:12px">Edit</span> · <span style="color:#A32D2D;cursor:pointer;font-size:12px">Hapus</span></td></tr>
+            <tr><td>Roni Maulana</td><td>SMPN 1 Ambon</td><td><span class="tag">SMP</span></td><td>Biologi</td><td><span class="badge badge-wait">Menunggu</span></td><td><span style="color:#185FA5;cursor:pointer;font-size:12px">Edit</span> · <span style="color:#A32D2D;cursor:pointer;font-size:12px">Hapus</span></td></tr>
+          </table>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:12px;color:var(--color-text-secondary)">
+          <span>Menampilkan 1–5 dari 247 data</span>
+          <div style="display:flex;gap:4px">
+            <button class="btn btn-sm">‹</button>
+            <button class="btn btn-sm" style="background:#E6F1FB;color:#185FA5;border-color:#B5D4F4">1</button>
+            <button class="btn btn-sm">2</button>
+            <button class="btn btn-sm">3</button>
+            <button class="btn btn-sm">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 8. Verifikasi -->
+<div class="screen" id="screen-admin-verif">
+  <div class="admin-layout" style="margin:-20px;min-height:600px">
+    <div class="sidebar">
+      <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Menu Admin</div>
+      <div class="sidebar-item">Dashboard</div>
+      <div class="sidebar-item">Data Peserta</div>
+      <div class="sidebar-item active">Verifikasi</div>
+      <div class="sidebar-item">Bidang Lomba</div>
+      <div class="sidebar-item">Laporan</div>
+    </div>
+    <div class="admin-content">
+      <div class="topbar" style="margin:-20px -20px 20px">
+        <div style="font-size:15px;font-weight:500">Verifikasi Peserta</div>
+        <span class="badge badge-wait">58 menunggu</span>
+      </div>
+      <div class="card card-sm">
+        <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap">
+          <div style="flex:1;min-width:220px">
+            <div style="font-size:14px;font-weight:500;margin-bottom:2px">Budi Santoso</div>
+            <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">SMAN 1 Ambon · SMA · Matematika</div>
+            <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:6px;font-weight:500">Checklist Dokumen</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:13px">
+                <span>📄 Kartu Pelajar</span>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <span class="badge badge-ok">Valid</span>
+                  <span style="color:#185FA5;font-size:11px;cursor:pointer">Lihat</span>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:13px">
+                <span>📄 Surat Rekomendasi</span>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <span class="badge badge-ok">Valid</span>
+                  <span style="color:#185FA5;font-size:11px;cursor:pointer">Lihat</span>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:13px">
+                <span>📄 Bukti Pembayaran</span>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <span class="badge badge-wait">Perlu dicek</span>
+                  <span style="color:#185FA5;font-size:11px;cursor:pointer">Lihat</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="width:200px;flex-shrink:0">
+            <div style="font-size:12px;font-weight:500;margin-bottom:8px">Catatan Admin</div>
+            <textarea class="input-mock" style="width:100%;height:80px;resize:none;font-size:12px" placeholder="Tulis catatan (opsional)..."></textarea>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+              <button class="btn btn-success btn-sm" style="justify-content:center">✓ Terima Pendaftaran</button>
+              <button class="btn btn-danger btn-sm" style="justify-content:center">✗ Tolak Pendaftaran</button>
+              <button class="btn btn-sm" style="justify-content:center">→ Lewati untuk Nanti</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 9. Manajemen Bidang Lomba -->
+<div class="screen" id="screen-admin-bidang">
+  <div class="admin-layout" style="margin:-20px;min-height:600px">
+    <div class="sidebar">
+      <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Menu Admin</div>
+      <div class="sidebar-item">Dashboard</div>
+      <div class="sidebar-item">Data Peserta</div>
+      <div class="sidebar-item">Verifikasi</div>
+      <div class="sidebar-item active">Bidang Lomba</div>
+      <div class="sidebar-item">Laporan</div>
+    </div>
+    <div class="admin-content">
+      <div class="topbar" style="margin:-20px -20px 20px">
+        <div style="font-size:15px;font-weight:500">Manajemen Bidang Lomba & Jenjang</div>
+        <button class="btn btn-primary btn-sm">+ Tambah Baru</button>
+      </div>
+      <div class="grid2">
+        <div class="card card-sm">
+          <div style="font-size:14px;font-weight:500;margin-bottom:12px">Bidang Lomba</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${[['Matematika','42 peserta'],['Fisika','38 peserta'],['Kimia','31 peserta'],['Biologi','29 peserta'],['IPA Terpadu','27 peserta'],['Astronomi','20 peserta']].map(([b,n])=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:13px">
+              <span>${b}</span>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:11px;color:var(--color-text-secondary)">${n}</span>
+                <span style="color:#185FA5;font-size:11px;cursor:pointer">Edit</span>
+              </div>
+            </div>`).join('')}
+          </div>
+        </div>
+        <div class="card card-sm">
+          <div style="font-size:14px;font-weight:500;margin-bottom:12px">Jenjang Pendidikan</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${[['SD / Sederajat','18 peserta'],['SMP / Sederajat','87 peserta'],['SMA / Sederajat','142 peserta']].map(([j,n])=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:13px">
+              <span>${j}</span>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:11px;color:var(--color-text-secondary)">${n}</span>
+                <span style="color:#185FA5;font-size:11px;cursor:pointer">Edit</span>
+              </div>
+            </div>`).join('')}
+          </div>
+          <hr class="divider">
+          <div style="font-size:13px;font-weight:500;margin-bottom:10px">Tambah Jenjang Baru</div>
+          <div class="input-mock" style="margin-bottom:8px">Nama Jenjang</div>
+          <button class="btn btn-primary btn-sm">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 10. Laporan -->
+<div class="screen" id="screen-admin-laporan">
+  <div class="admin-layout" style="margin:-20px;min-height:600px">
+    <div class="sidebar">
+      <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Menu Admin</div>
+      <div class="sidebar-item">Dashboard</div>
+      <div class="sidebar-item">Data Peserta</div>
+      <div class="sidebar-item">Verifikasi</div>
+      <div class="sidebar-item">Bidang Lomba</div>
+      <div class="sidebar-item active">Laporan</div>
+    </div>
+    <div class="admin-content">
+      <div class="topbar" style="margin:-20px -20px 20px">
+        <div style="font-size:15px;font-weight:500">Cetak & Ekspor Laporan</div>
+      </div>
+      <div class="card card-sm" style="margin-bottom:14px">
+        <div style="font-size:14px;font-weight:500;margin-bottom:14px">Filter Laporan</div>
+        <div class="grid3">
+          <div>
+            <span class="label">Berdasarkan Jenjang</span>
+            <div class="input-mock filled" style="color:#185FA5">Semua Jenjang ▾</div>
+          </div>
+          <div>
+            <span class="label">Berdasarkan Bidang</span>
+            <div class="input-mock filled" style="color:#185FA5">Semua Bidang ▾</div>
+          </div>
+          <div>
+            <span class="label">Status Peserta</span>
+            <div class="input-mock filled" style="color:#185FA5">Semua Status ▾</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:10px">
+          <button class="btn btn-primary btn-sm">Tampilkan Pratinjau</button>
+          <button class="btn btn-sm">Reset Filter</button>
+        </div>
+      </div>
+      <div class="card card-sm">
+        <div style="font-size:14px;font-weight:500;margin-bottom:14px">Ekspor Data</div>
+        <div class="grid2">
+          <div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:16px;text-align:center">
+            <div style="font-size:28px;margin-bottom:8px;color:#A32D2D">📄</div>
+            <div style="font-size:13px;font-weight:500;margin-bottom:4px">Ekspor PDF</div>
+            <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">Laporan terformat untuk cetak</div>
+            <button class="btn btn-danger btn-sm" style="width:100%;justify-content:center">⬇ Unduh PDF</button>
+          </div>
+          <div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:16px;text-align:center">
+            <div style="font-size:28px;margin-bottom:8px;color:#3B6D11">📊</div>
+            <div style="font-size:13px;font-weight:500;margin-bottom:4px">Ekspor Excel</div>
+            <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">Data mentah untuk analisis</div>
+            <button class="btn btn-success btn-sm" style="width:100%;justify-content:center">⬇ Unduh Excel</button>
+          </div>
+        </div>
+        <hr class="divider">
+        <div style="font-size:13px;font-weight:500;margin-bottom:10px">Ringkasan Data (247 Peserta)</div>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Jenjang</th><th>Diterima</th><th>Menunggu</th><th>Ditolak</th><th>Total</th></tr>
+            <tr><td>SD</td><td style="color:#3B6D11">14</td><td style="color:#633806">3</td><td style="color:#791F1F">1</td><td style="font-weight:500">18</td></tr>
+            <tr><td>SMP</td><td style="color:#3B6D11">71</td><td style="color:#633806">14</td><td style="color:#791F1F">2</td><td style="font-weight:500">87</td></tr>
+            <tr><td>SMA</td><td style="color:#3B6D11">104</td><td style="color:#633806">31</td><td style="color:#791F1F">7</td><td style="font-weight:500">142</td></tr>
+            <tr style="background:var(--color-background-secondary)"><td style="font-weight:500">Total</td><td style="font-weight:500;color:#3B6D11">189</td><td style="font-weight:500;color:#633806">48</td><td style="font-weight:500;color:#791F1F">10</td><td style="font-weight:500">247</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  const tabs=document.querySelectorAll('.tab');
+  const map={login:0,register:1,form:2,upload:3,status:4,'admin-login':5,'admin-data':6,'admin-verif':7,'admin-bidang':8,'admin-laporan':9};
+  if(map[id]!==undefined) tabs[map[id]].classList.add('active');
+}
+</script>
